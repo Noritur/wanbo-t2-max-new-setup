@@ -19,14 +19,32 @@ ADB findings, reversible package cleanup, and a launcher comparison on the HiSil
 
 Use the firmware and platform together to identify the device. For the MediaTek MT5862 variant, see the [Wanbo T2 Android 9 notes in CleanYourTV](https://github.com/Gathin23/cleanyourtv/blob/main/docs/devices/wanbo-t2-android9.md).
 
-## What happened with ADB
+## ADB from a fresh setup
 
-1. The developer options screen was accessible through Everything Launcher. USB debugging was enabled. The network ADB port stayed closed after toggling USB debugging, trying the receiver app's ADB switch, and selecting Charging or MTP in Developer options.
-2. A temporary change to the running vendor USB profile started the built-in ADB daemon and made it reachable over the local network. The persistent USB configuration stayed at its original MTP setting.
-3. This build's daemon initially ran with root privileges. We used the standard `adb unroot` command, reconnected, and verified shell UID `2000` before running diagnostics or package commands.
-4. After the session, we restored MTP, stopped the temporary daemon, and confirmed the network listener had closed.
+1. On the computer, install [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools).
+2. On the projector, use Everything Launcher to open the full Android **Settings** screen. On the test unit, **Common Settings → Device Preferences → Developer options** exposed **USB debugging**. If Developer options is hidden, start with [Android's Developer options instructions](https://developer.android.com/studio/debug/dev-options#enable).
+3. Use a data cable only if the projector has a documented USB device or OTG port for connecting it to a computer. Run `adb devices -l`. A supported, authorized connection should appear as `device`. If it appears as `unauthorized`, approve your computer's debugging key on the projector.
+4. Once connected, run `adb shell id -u` and confirm UID `2000` before applying the package changes.
 
-This is a record of the session. The firmware exposed a privileged network debugging service during activation, so the reproducible steps below begin with an already authorized ADB connection. Follow the [Android ADB documentation](https://developer.android.com/tools/adb) for supported connection methods. Cable ADB was unverified on this unit.
+**On this unit, USB debugging was on and cable ADB remained unverified.** Toggling USB debugging, trying a third-party network-debug switch, and selecting Charging or MTP all left the network ADB port closed. The paired wireless-debugging flow in the [Android documentation](https://developer.android.com/tools/adb#connect-to-a-device-over-wi-fi) requires a newer Android TV version.
+
+### What worked in the test session
+
+A temporary change to the running vendor USB profile started the built-in ADB daemon over the LAN. The persistent USB configuration stayed at MTP. The daemon initially ran with root privileges. We used `adb unroot`, reconnected, and verified UID `2000` before diagnostics or package changes. This test established that the daemon works on the build. A supported, authenticated way to activate it from scratch on this revision remains unverified.
+
+### Closing the test session and restoring USB
+
+1. Restore the USB configuration captured before testing. On this unit that was **MTP**.
+2. Shut down the temporary debugging session on the projector. MTP alone sometimes left the daemon running. In that case, we stopped it from the already open, owner-controlled ADB session with `adb shell setprop ctl.stop adbd`. This ended the ADB connection. If you enabled a separate remote shell app for the session, turn off its server in the app.
+3. Clear any saved host connection and verify the projector's debug port is closed from the computer that was connected. Replace `PROJECTOR_LOCAL_IP` with the address of your own projector. On the test unit, the device remained reachable and the port returned `Connection refused`.
+
+```sh
+projector_ip='PROJECTOR_LOCAL_IP'
+adb disconnect "${projector_ip}:5555"
+nc -vz "$projector_ip" 5555
+```
+
+The package rollback is separate from closing ADB. Run the package restore commands below before closing the session if you want to undo the debloat.
 
 ## Package changes
 

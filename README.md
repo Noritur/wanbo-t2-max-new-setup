@@ -1,6 +1,6 @@
-# Wanbo T2 Max New setup
+# Wanbo T2 Max New ADB and launcher setup
 
-ADB findings, reversible package cleanup, and a launcher comparison on the HiSilicon Wanbo T2 Max New running `WB_C400AFH081G` from January 5, 2025.
+USB debugging, ADB troubleshooting, reversible debloat, and launcher benchmarks for the Wanbo T2 Max New projector. Tested on the HiSilicon Hi3751V350 variant with Android 9 and firmware `WB_C400AFH081G` from January 5, 2025.
 
 **Simple TV Launcher was the lightest of the three launchers tested on this unit.** With three app tiles, it used **12.3 MiB PSS** and had a **0.53 s** median cold launch.
 

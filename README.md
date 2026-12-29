@@ -48,12 +48,6 @@ The package rollback is separate from closing ADB. Run the package restore comma
 
 ## Package changes
 
-| Package | Result |
-| --- | --- |
-| `com.memoryclean.chijimlee` | Disabled for user 0. Disabling the package alone left its active background cleaner running. Stopping that service separately and then disabling the package left no active service in the follow-up check. The persistent process was still present. |
-| `com.dangbei.bootadmanager` | Disabled for user 0. The installed APK contains the boot-ad downloader and provider. The package manager confirmed `disabled-user`. The process was still present, and ad behavior on a subsequent boot was unverified. |
-| `com.wbd.stream` and `in.startv.hotstar.dplus.tv` | HBO Max and Disney+ were removed as user-installed apps. Free space on `/data` increased by about 195 MiB after removal. |
-
 The stock Wanbo home is available through the **Smart TV WanBo** shortcut. The session kept the TV input, remote, autofocus, keystone, casting, and firmware-update packages enabled.
 
 ### Reproduce the reversible package changes
